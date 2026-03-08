@@ -192,7 +192,7 @@ const AnimatedSplash: React.FC<AnimatedSplashProps> = ({ onFinish }) => {
           ]}
         >
           {/* Brand Name */}
-          <Text style={styles.brandName}>Only2U</Text>
+          <Text style={styles.brandName}>Just4U</Text>
 
           {/* Tagline */}
           <Text style={styles.tagline}>YOUR FASHION DESTINATION</Text>

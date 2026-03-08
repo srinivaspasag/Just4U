@@ -1,4 +1,4 @@
-# Only2u - AI-Powered Fashion Shopping App
+# Just4U - AI-Powered Fashion Shopping App
 
 <div align="center">
   <img src="assets/logo.png" alt="Only2u Logo" width="200"/>
@@ -12,7 +12,7 @@
 
 ## 🎯 Overview
 
-Only2u is a revolutionary AI-powered fashion shopping app that combines personalized styling recommendations with cutting-edge virtual try-on technology. Built with React Native and Expo, it offers users a unique shopping experience where they can see themselves in outfits before making a purchase.
+Just4U is a revolutionary AI-powered fashion shopping app that combines personalized styling recommendations with cutting-edge virtual try-on technology. Built with React Native and Expo, it offers users a unique shopping experience where they can see themselves in outfits before making a purchase.
 
 ### Key Features
 - 🤖 **AI-Powered Personalization** - Smart recommendations based on body type and style preferences

@@ -127,7 +127,7 @@ const Dashboard = () => {
       return;
     }
 
-    const message = `🎉 Download Only2U app and get 100 coins worth of rewards!\n\nUse my referral code: ${referralCode}\n\n📱 Download Links:\n• Android: https://play.google.com/store/apps/details?id=com.only2u.only2u\n• iOS: https://apps.apple.com/in/app/only2u-virtual-try-on-store/id6753112805\n\nJoin me and start shopping with amazing rewards! 🛍️✨`;
+    const message = `🎉 Download Just4U app and get 100 coins worth of rewards!\n\nUse my referral code: ${referralCode}\n\n📱 Download Links:\n• Android: https://play.google.com/store/apps/details?id=com.just4u.just4u\n• iOS: https://apps.apple.com/in/app/only2u-virtual-try-on-store/id6753112805\n\nJoin me and start shopping with amazing rewards! 🛍️✨`;
     const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(message)}`;
     const whatsappWebUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
 
@@ -1684,7 +1684,7 @@ const Dashboard = () => {
               <View style={styles.textContainer}>
                 <Text style={styles.welcomeTitle}>
                   <Text style={styles.welcomeTitleGradient}>Welcome to </Text>
-                  <Text style={styles.welcomeTitleBrand}>Only2U</Text>
+                  <Text style={styles.welcomeTitleBrand}>Just4U</Text>
                 </Text>
                 <View style={styles.subtitleContainer}>
                   <Ionicons name="sparkles" size={16} color="#F53F7A" />

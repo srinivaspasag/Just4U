@@ -2901,7 +2901,7 @@ const TrendingScreen = () => {
                                 comment_id: item.id,
                                 reason: 'inappropriate',
                               });
-                              Toast.show({ type: 'success', text1: 'Reported', text2: 'Thanks for keeping Only2U safe.' });
+                              Toast.show({ type: 'success', text1: 'Reported', text2: 'Thanks for keeping Just4U safe.' });
                             } catch { }
                           }}
                         >
@@ -3029,7 +3029,7 @@ const TrendingScreen = () => {
                     Toast.show({
                       type: 'success',
                       text1: 'Reported',
-                      text2: 'Thanks for keeping Only2U safe.'
+                      text2: 'Thanks for keeping Just4U safe.'
                     });
                     ugcActionsSheetRef.current?.close();
                   }
@@ -3217,7 +3217,7 @@ const TrendingScreen = () => {
                   try {
                     const product = products.find(p => p.id === ugcActionProductId);
                     if (product) {
-                      const deepLink = `https://only2u.app/product/${product.id}`;
+                      const deepLink = `https://just4u.app/product/${product.id}`;
                       const shareMessage = `Check out this amazing product: ${product.name}\n\n${deepLink}`;
                       const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(shareMessage)}`;
 

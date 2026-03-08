@@ -48,6 +48,8 @@ import MessagesScreen from '~/screens/Messages';
 import ChatThread from '~/screens/ChatThread';
 import FriendSearch from '~/screens/FriendSearch';
 
+import PushNotifications from '~/screens/PushNotifications';
+
 const Stack = createNativeStackNavigator();
 
 const Navigation = () => {
@@ -95,6 +97,7 @@ const Navigation = () => {
       <Stack.Screen name="ChatThread" component={ChatThread} />
       <Stack.Screen name="FriendSearch" component={FriendSearch} />
       <Stack.Screen name="ProfilePictureUpload" component={ProfilePictureUpload} />
+      <Stack.Screen name="PushNotifications" component={PushNotifications} />
     </Stack.Navigator>
   );
 };
@@ -202,7 +205,7 @@ export type RootStackParamList = {
 
 export default function RootStack() {
   const linking: LinkingOptions<RootStackParamList> = {
-    prefixes: ['only2u://', 'https://only2u.app', 'https://*.only2u.app'],
+    prefixes: ['just4u://', 'https://just4u.app', 'https://*.just4u.app'],
     config: {
       screens: {
         TabNavigator: {
@@ -233,14 +236,14 @@ export default function RootStack() {
       try {
         console.log('Deep link received:', url);
 
-        // Handle Supabase OAuth callback: only2u://auth/callback#access_token=...
+        // Handle Supabase OAuth callback: just4u://auth/callback#access_token=...
         const isAuthCallback =
-          url.startsWith('only2u://auth/callback') ||
+          url.startsWith('just4u://auth/callback') ||
           url.includes('/auth/callback');
 
         if (isAuthCallback) {
           // Supabase mobile OAuth typically returns tokens in the hash fragment:
-          // only2u://auth/callback#access_token=...&refresh_token=...&expires_in=...
+          // just4u://auth/callback#access_token=...&refresh_token=...&expires_in=...
           const hashIndex = url.indexOf('#');
           if (hashIndex !== -1) {
             const fragment = url.substring(hashIndex + 1);

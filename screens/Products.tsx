@@ -1387,7 +1387,7 @@ const ProductCardSwipe = React.memo(({
             image: orderedImages[0],
             image_urls: orderedImages,
             price: getUserPrice(product),
-            vendor_name: product.vendor_name || product.alias_vendor || 'Only2U',
+            vendor_name: product.vendor_name || product.alias_vendor || 'Just4U',
             category: product.category,
             featured_type: 'virtual_tryon',
             isPersonalized: true,
@@ -1695,7 +1695,8 @@ const ProductCardSwipe = React.memo(({
                       shouldPlay={index === currentIndex && isScreenFocused}
                       isLooping
                       resizeMode={ResizeMode.COVER}
-                      isMuted={isVideoMuted}
+                      isMuted={false}
+                      useNativeControls={true}
                       onError={(error) => {
                         console.error('Products screen video error:', error);
                         // Extract error code - handle both object and string errors
@@ -1772,7 +1773,7 @@ const ProductCardSwipe = React.memo(({
           {/* Vendor Name and Rating Badge Row */}
           <View style={styles.swipeVendorRatingRow}>
             <Text style={styles.swipeVendorName} numberOfLines={1}>
-              {product.vendor_name || product.alias_vendor || 'Only2U'}
+              {product.vendor_name || product.alias_vendor || 'Just4U'}
             </Text>
             <TouchableOpacity
               onPress={() => openReviewsSheet(product)}
@@ -4094,7 +4095,7 @@ const Products = () => {
         <View style={styles.productInfo}>
           {/* Vendor name above product title */}
           <Text style={styles.vendorName} numberOfLines={1}>
-            {product.vendor_name || product.alias_vendor || 'Only2U'}
+            {product.vendor_name || product.alias_vendor || 'Just4U'}
           </Text>
 
           <Text style={styles.productName} numberOfLines={2}>
@@ -4193,7 +4194,7 @@ const Products = () => {
 
   const renderItem = ({ item }: { item: Product }) => {
     const ratingData = productRatings[item.id] ?? { rating: 0, reviews: 0 };
-    const vendorName = item.vendor_name || item.alias_vendor || 'Only2U';
+    const vendorName = item.vendor_name || item.alias_vendor || 'Just4U';
 
     const RatingBadge = ({ style }: { style?: any }) => (
       <View style={[styles.ratingBadgePill, style]}>
@@ -5536,7 +5537,8 @@ const Products = () => {
                     resizeMode={ResizeMode.COVER}
                     shouldPlay
                     isLooping
-                    isMuted
+                    isMuted={false}
+                    useNativeControls={true}
                   />
                   {!isProductsViewTutorialVideoPlaying && (
                     <View style={{

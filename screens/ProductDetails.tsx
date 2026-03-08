@@ -778,7 +778,7 @@ const ProductDetails = () => {
       return;
     }
 
-    const message = `🎉 Download Only2U app and get ₹100 worth of rewards!\n\nUse my referral code: ${referralCode}\n\n📱 Download Links:\n• Android: https://play.google.com/store/apps/details?id=com.only2u.only2u\n• iOS: https://apps.apple.com/in/app/only2u-virtual-try-on-store/id6753112805\n\nJoin me and start shopping with amazing rewards! 🛍️✨`;
+    const message = `🎉 Download Only2U app and get ₹100 worth of rewards!\n\nUse my referral code: ${referralCode}\n\n📱 Download Links:\n• Android: https://play.google.com/store/apps/details?id=com.just4u.just4u\n• iOS: https://apps.apple.com/in/app/only2u-virtual-try-on-store/id6753112805\n\nJoin me and start shopping with amazing rewards! 🛍️✨`;
     const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(message)}`;
     const whatsappWebUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
 
@@ -1565,13 +1565,23 @@ const ProductDetails = () => {
     const selectedColorData = availableColors.find((c) => c.id === selectedColor);
     const selectedSizeData = availableSizes.find((s) => s.id === selectedSize);
 
+    // Determine the best image to show in cart (Variant Image > Product Image > Fallback)
+    const variantImage = selectedVariant?.image_urls?.[0];
+    const productImage = productData.image_urls?.[0] || productData.image;
+    const bestImage = variantImage || productImage || '';
+
+    // Construct image list (Variant images + Product images)
+    const variantImages = selectedVariant?.image_urls || [];
+    const productImages = productData.image_urls || (productData.image ? [productData.image] : []);
+    const mergedImages = [...new Set([...variantImages, ...productImages])];
+
     addToCart({
       productId: productData.id,
       variantId: selectedVariant?.id || null,
       name: productData.name,
       price: selectedVariant?.price || productData.price,
-      image: productData.image_urls?.[0] || '', // Required by CartItem type, but display uses image_urls
-      image_urls: productData.image_urls || [],
+      image: bestImage,
+      image_urls: mergedImages,
       size: selectedSizeData?.name || selectedSize,
       color: selectedColorData?.name || selectedColor || 'N/A',
       quantity: quantityToAdd,
@@ -2419,9 +2429,9 @@ const ProductDetails = () => {
   };
 
   const shareUrl = mediaItems[currentImageIndex]?.url || productData.image_urls?.[0] || '';
-  const productDeepLink = `https://only2u.app/product/${productData.id}`;
+  const productDeepLink = `https://just4u.app/product/${productData.id}`;
 
-  const playStoreLink = 'https://play.google.com/store/apps/details?id=com.only2u.only2u';
+  const playStoreLink = 'https://play.google.com/store/apps/details?id=com.just4u.just4u';
   const appStoreLink = 'https://apps.apple.com/in/app/only2u-virtual-try-on-store/id6753112805';
 
   const productPrice = productData?.variants?.[0]?.rsp_price || productData?.price || 'Check price in app';
@@ -2667,8 +2677,8 @@ const ProductDetails = () => {
 
     const handleShareReview = async (review: any) => {
       try {
-        const productLink = productData?.id ? `https://only2u.app/product/${productData.id}` : '';
-        const shareMessage = `Check out this review by ${review.reviewer_name || 'Only2U User'}:\n\n"${review.comment}"\n\nRating: ${review.rating}/5 stars${productLink ? `\n\nView product: ${productLink}` : ''}`;
+        const productLink = productData?.id ? `https://just4u.app/product/${productData.id}` : '';
+        const shareMessage = `Check out this review by ${review.reviewer_name || 'Just4U User'}:\n\n"${review.comment}"\n\nRating: ${review.rating}/5 stars${productLink ? `\n\nView product: ${productLink}` : ''}`;
 
         await Share.share({
           message: shareMessage,
@@ -4023,7 +4033,7 @@ const ProductDetails = () => {
                           }}
                           activeOpacity={0.9}>
                           <Image
-                            source={{ uri: img || 'https://via.placeholder.com/160x160.png?text=Only2U' }}
+                            source={{ uri: img || 'https://via.placeholder.com/160x160.png?text=Just4U' }}
                             style={styles.suggestionImage}
                           />
                           <View style={styles.suggestionInfo}>
@@ -4413,7 +4423,7 @@ const ProductDetails = () => {
               <Ionicons name="close" size={24} color="#333" />
             </TouchableOpacity>
             <Text style={styles.akoolTitle}>👗 Want to see how this outfit looks on you?</Text>
-            <Text style={styles.akoolSubtitle}>Try on with Only2U Face Swap AI</Text>
+            <Text style={styles.akoolSubtitle}>Try on with Just4U Face Swap AI</Text>
 
             {/* Photo Preview Info */}
             <View style={styles.tryOnInfoCard}>

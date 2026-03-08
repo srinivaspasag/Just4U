@@ -31,8 +31,8 @@ const Only2ULogo: React.FC<Only2ULogoProps> = ({
 
   return (
     <Text style={[styles.logo, sizeStyles, textStyle, style]}>
-      <Text style={[styles.textOnly, sizeStyles]}>Only</Text>
-      <Text style={[styles.number2, sizeStyles]}>2</Text>
+      <Text style={[styles.textOnly, sizeStyles]}>Just</Text>
+      <Text style={[styles.number2, sizeStyles]}>4</Text>
       <Text style={[styles.textU, sizeStyles]}>U</Text>
     </Text>
   );

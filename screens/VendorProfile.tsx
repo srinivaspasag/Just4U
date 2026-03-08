@@ -754,8 +754,8 @@ const VendorProfile: React.FC = () => {
       const post = vendorPosts.find(p => p.id === postId);
       const media = post?.media_urls?.[0] || '';
       const vendorName = vendor?.business_name || 'this vendor';
-      const vendorUrl = vendor?.id ? `https://only2u.app/vendor/${vendor.id}` : 'https://only2u.app';
-      const message = `Check out this post by ${vendorName} on Only2U 👇\n${media}\n${vendorUrl}`;
+      const vendorUrl = vendor?.id ? `https://just4u.app/vendor/${vendor.id}` : 'https://just4u.app';
+      const message = `Check out this post by ${vendorName} on Just4U 👇\n${media}\n${vendorUrl}`;
 
       await shareToWhatsApp(message);
 
@@ -922,7 +922,7 @@ const VendorProfile: React.FC = () => {
     const rating = productRatings[product.id]?.rating || 0;
     const reviews = productRatings[product.id]?.reviews || 0;
     const firstImage = getFirstImage(product);
-    const brandLabel = product.vendor_name || vendor?.business_name || 'Only2U';
+    const brandLabel = product.vendor_name || vendor?.business_name || 'Just4U';
 
     return (
       <TouchableOpacity
@@ -1177,8 +1177,8 @@ const VendorProfile: React.FC = () => {
               style={styles.iconActionButton}
               onPress={async () => {
                 const vendorName = vendor?.business_name || 'this vendor';
-                const vendorUrl = vendor?.id ? `https://only2u.app/vendor/${vendor.id}` : 'https://only2u.app';
-                const message = `Check out ${vendorName} on Only2U 👇\n${vendorUrl}`;
+                const vendorUrl = vendor?.id ? `https://just4u.app/vendor/${vendor.id}` : 'https://just4u.app';
+                const message = `Check out ${vendorName} on Just4U 👇\n${vendorUrl}`;
                 await shareToWhatsApp(message);
               }}
             >
@@ -1394,7 +1394,7 @@ const VendorProfile: React.FC = () => {
                   Toast.show({
                     type: 'success',
                     text1: 'Reported',
-                    text2: 'Thanks for keeping Only2U safe.'
+                    text2: 'Thanks for keeping Just4U safe.'
                   });
                   ugcActionsSheetRef.current?.close();
                 }

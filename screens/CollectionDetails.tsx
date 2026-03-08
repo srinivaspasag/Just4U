@@ -245,7 +245,7 @@ const CollectionDetails = () => {
 
   const handleShareCollection = async () => {
     try {
-      const collectionUrl = `https://only2u.app/collection/${collectionId}`;
+      const collectionUrl = `https://just4u.app/collection/${collectionId}`;
       const message = `Check out my ${collection?.name || 'collection'} on Only2U! 🛍️\n\n${products.length} amazing products curated just for you.\n\n${collectionUrl}`;
 
       await Share.share({
@@ -299,7 +299,38 @@ const CollectionDetails = () => {
           style: 'destructive',
           onPress: async () => {
             try {
-              // First delete all products from this collection
+              // 1. Get all products in this collection first
+              const { data: productsInCollection } = await supabase
+                .from('collection_products')
+                .select('product_id')
+                .eq('collection_id', collectionId);
+
+              if (productsInCollection && productsInCollection.length > 0) {
+                const productIds = productsInCollection.map(p => p.product_id);
+
+                // 2. Remove from "All" collection (if exists)
+                const { data: allCollection } = await supabase
+                  .from('collections')
+                  .select('id')
+                  .eq('user_id', userData?.id)
+                  .eq('name', 'All')
+                  .single();
+
+                if (allCollection) {
+                  await supabase
+                    .from('collection_products')
+                    .delete()
+                    .eq('collection_id', allCollection.id)
+                    .in('product_id', productIds);
+                }
+
+                // 3. Update local Wishlist Context (state & AsyncStorage)
+                productIds.forEach(id => {
+                  removeFromWishlist(id);
+                });
+              }
+
+              // 4. Delete all products links from this collection
               const { error: deleteProductsError } = await supabase
                 .from('collection_products')
                 .delete()
@@ -307,7 +338,7 @@ const CollectionDetails = () => {
 
               if (deleteProductsError) throw deleteProductsError;
 
-              // Then delete the collection itself
+              // 5. Finally delete the collection itself
               const { error: deleteCollectionError } = await supabase
                 .from('collections')
                 .delete()
@@ -320,7 +351,7 @@ const CollectionDetails = () => {
               navigation.goBack();
 
               // Show success message
-              Alert.alert('Success', 'Collection deleted successfully');
+              Alert.alert('Success', 'Collection and its items deleted successfully');
             } catch (error) {
               console.error('Error deleting collection:', error);
               Alert.alert('Error', 'Failed to delete collection. Please try again.');
@@ -424,7 +455,7 @@ const CollectionDetails = () => {
         <View style={styles.productInfo}>
           {/* Vendor Name */}
           <Text style={styles.vendorName} numberOfLines={1}>
-            {item.vendor_name || item.alias_vendor || 'Only2U'}
+            {item.vendor_name || item.alias_vendor || 'Just4U'}
           </Text>
 
           {/* Product Name */}

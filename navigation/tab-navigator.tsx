@@ -325,7 +325,11 @@ export default function TabLayout() {
         }
 
         setReferralCodeState('invalid');
-        setReferralCodeMessage(validation.message || 'Invalid or inactive referral code.');
+        let errorMessage = validation.message || 'Invalid or inactive referral code.';
+        if (errorMessage === 'Referral code is inactive') {
+          errorMessage = 'You can only use referral code once';
+        }
+        setReferralCodeMessage(errorMessage);
         setAppliedReferralCoupon(null);
         return;
       }
@@ -350,7 +354,7 @@ export default function TabLayout() {
       setError(null);
 
       // Hardcoded redirect URL for APK Production Build
-      const redirectUrl = 'only2u://';
+      const redirectUrl = 'just4u://';
       console.log('--------------------------------------------------');
       console.log('ℹ️  OAuth Redirect URL:', redirectUrl);
       console.log('⚠️  ADD THIS URL TO SUPABASE AUTH SETTINGS');
@@ -383,7 +387,7 @@ export default function TabLayout() {
             Toast.show({
               type: 'success',
               text1: 'Google Login Successful',
-              text2: 'Welcome to Only2U!',
+              text2: 'Welcome to Just4U!',
             });
             return; // Stop here if code exchange worked
           }
@@ -408,7 +412,7 @@ export default function TabLayout() {
             Toast.show({
               type: 'success',
               text1: 'Google Login Successful',
-              text2: 'Welcome to Only2U!',
+              text2: 'Welcome to Just4U!',
             });
           } else {
             // Fallback: check query params if hash failed
@@ -469,6 +473,21 @@ export default function TabLayout() {
           setError('Login failed. Please try again.');
           setVerifying(false);
           return;
+        }
+
+        if (signInData.session?.user?.id) {
+          // LINKING STEP: Update the existing user's ID to the new auth session ID
+          // This "claims" the old profile for the new anonymous session
+          const { error: updateError } = await supabase
+            .from('users')
+            .update({ id: signInData.session.user.id })
+            .eq('phone', fullPhone);
+
+          if (updateError) {
+            console.error('Failed to link user profile:', updateError);
+            // If we can't link, we might verify auth but profile lookup will fail.
+            // Proceeding hoping for the best or next refresh might fix it if it was a race
+          }
         }
 
         // Force refresh user data
@@ -547,9 +566,28 @@ export default function TabLayout() {
       } as any;
       const { error: insertError } = await supabase.from('users').insert([newProfile]);
       if (insertError) {
-        setError(insertError.message);
-        setCreatingProfile(false);
-        return;
+        // Check for duplicate key violation (User might exist but was not found in check)
+        if (insertError.code === '23505') { // Postgres unique violation code
+          console.log('User already exists, linking profile to new session...');
+
+          // Try to update the existing user with the new ID
+          const { error: updateError } = await supabase
+            .from('users')
+            .update({ id: authUser.id })
+            .eq('phone', userPhone);
+
+          if (updateError) {
+            setError(updateError.message);
+            setCreatingProfile(false);
+            return;
+          }
+
+          // If update succeeded, proceed as success
+        } else {
+          setError(insertError.message);
+          setCreatingProfile(false);
+          return;
+        }
       }
 
       // Handle referral code redemption if one was applied
@@ -1129,16 +1167,7 @@ export default function TabLayout() {
                     )}
                   </TouchableOpacity>
 
-                  {/* Skip link */}
-                  <TouchableOpacity
-                    onPress={() => setShowOnboarding(false)}
-                    style={{ alignItems: 'center', paddingVertical: 16, marginTop: 8 }}
-                    activeOpacity={0.6}
-                  >
-                    <Text style={{ color: '#888', fontWeight: '600', fontSize: 14 }}>
-                      {tt('skip_for_now', 'Skip for now')}
-                    </Text>
-                  </TouchableOpacity>
+
                 </ScrollView>
               </View>
             </View>

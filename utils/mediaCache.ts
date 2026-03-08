@@ -4,8 +4,8 @@ import { supabase } from './supabase';
 import { getPlayableVideoUrl } from './videoUrlHelpers';
 import { getSafeImageUrl } from './imageUtils';
 
-const CACHE_DIR = `${FileSystem.cacheDirectory}only2u_media/`;
-const CACHE_METADATA_KEY = '@only2u_media_cache_metadata';
+const CACHE_DIR = `${FileSystem.cacheDirectory}just4u_media/`;
+const CACHE_METADATA_KEY = '@just4u_media_cache_metadata';
 const CACHE_EXPIRY_HOURS = 24; // Cache for 24 hours
 const MAX_VIDEOS_TO_CACHE = 50; // Cache first 5 videos
 const MAX_IMAGES_TO_CACHE = 50; // Cache first 20 images

@@ -30,6 +30,7 @@ import { createDraftOrder, type DraftOrderItem } from '~/utils/draftOrders';
 import { supabase } from '~/utils/supabase';
 import { ResellerService } from '~/services/resellerService';
 import RazorpayService from '~/services/razorpayService';
+import { getSafeImageUrl } from '~/utils/imageUtils';
 
 type PaymentMethod = 'cod' | 'razorpay' | 'upi' | 'card' | 'wallet' | 'paylater';
 
@@ -956,7 +957,7 @@ const Cart = () => {
       // Process Razorpay payment
       const paymentResponse = await RazorpayService.processPayment(
         finalAmount,
-        `Order from Only2U - ${itemsToProcess.length} item(s)`,
+        `Order from Just4U - ${itemsToProcess.length} item(s)`,
         {
           name: defaultAddress?.full_name || userData?.name || 'Customer',
           email: userData?.email || undefined,
@@ -2317,14 +2318,14 @@ const Cart = () => {
             <TouchableOpacity
               onPress={() => {
                 (navigation as any).navigate('ProductDetails', {
-                  productId: item.sku || item.id,
+                  productId: item.productId,
                   product: productForDetails,
                 });
               }}
               activeOpacity={0.9}
               style={styles.itemImageContainer}
             >
-              <Image source={{ uri: item.image }} style={styles.itemImage} />
+              <Image source={{ uri: getSafeImageUrl(item.image || item.image_urls?.[0]) }} style={styles.itemImage} />
             </TouchableOpacity>
 
             <View style={styles.imageQuantityWrapper}>
@@ -2354,7 +2355,7 @@ const Cart = () => {
                 style={styles.itemNameContainer}
                 onPress={() => {
                   (navigation as any).navigate('ProductDetails', {
-                    productId: item.sku || item.id,
+                    productId: item.productId,
                     product: productForDetails,
                   });
                 }}

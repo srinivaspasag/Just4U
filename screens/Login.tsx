@@ -88,15 +88,15 @@ const Login = () => {
             Toast.show({
               type: 'success',
               text1: 'Google Login Successful',
-              text2: 'Welcome to Only2U!',
+              text2: 'Welcome to Just4U!',
             });
             return;
           }
 
           // Fallback: Implicit Flow (access_token in hash)
           // Parse tokens from the redirect URL
-          // The URL will look like: only2u://dashboard#access_token=...&refresh_token=...&...
-          // or only2u://dashboard?access_token=... (depending on Supabase config, usually hash for implicit flow)
+          // The URL will look like: just4u://dashboard#access_token=...&refresh_token=...&...
+          // or just4u://dashboard?access_token=... (depending on Supabase config, usually hash for implicit flow)
 
           // Use Linking.parse to help, but it might put hash vars in key-value pairs if configured
           // Or we can manually regex it for safety
@@ -118,7 +118,7 @@ const Login = () => {
             Toast.show({
               type: 'success',
               text1: 'Google Login Successful',
-              text2: 'Welcome to Only2U!',
+              text2: 'Welcome to Just4U!',
             });
           } else {
             // Fallback: check query params if hash failed
@@ -210,7 +210,7 @@ const Login = () => {
     Toast.show({
       type: 'success',
       text1: 'Login Successful',
-      text2: 'Welcome to Only2U!'
+      text2: 'Welcome to Just4U!'
     });
     setLoading(false);
 

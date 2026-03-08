@@ -2091,7 +2091,7 @@ const ProductDetailsBottomSheet: React.FC<ProductDetailsBottomSheetProps> = ({
                 <Ionicons name="close" size={24} color="#333" />
               </TouchableOpacity>
               <Text style={styles.akoolTitle}>👗 Want to see how this outfit looks on you?</Text>
-              <Text style={styles.akoolSubtitle}>Try on with Only2U Face Swap AI</Text>
+              <Text style={styles.akoolSubtitle}>Try on with Just4U Face Swap AI</Text>
               <View style={styles.tryOnInfoCard}>
                 <View style={styles.tryOnInfoHeader}>
                   <Ionicons name="sparkles" size={20} color="#F53F7A" />

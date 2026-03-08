@@ -464,7 +464,7 @@ const InfluencerProfile: React.FC = () => {
               onPress={async () => {
                 const influencerName = influencer?.name || 'this influencer';
                 const influencerUrl = influencer?.id ? `https://only2u.app/influencer/${influencer.id}` : 'https://only2u.app';
-                const message = `Check out ${influencerName} on Only2U 👇\n${influencerUrl}`;
+                const message = `Check out ${influencerName} on Just4U 👇\n${influencerUrl}`;
                 await shareToWhatsApp(message);
               }}
             >

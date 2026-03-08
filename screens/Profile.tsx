@@ -101,27 +101,11 @@ const Profile = () => {
     });
   }, [userData, user]);
 
-  // Auto-detect missing profile for logged-in users
+  // Auto-detect missing profile logic moved to global TabNavigator to avoid conflicts
   useEffect(() => {
-    const checkProfileStatus = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user && !userData && !user) {
-        // We have a session but no profile data in context. Check DB directly.
-        const { data: profile, error } = await supabase
-          .from('users')
-          .select('id')
-          .eq('id', session.user.id)
-          .single();
-
-        // If no profile found, trigger onboarding
-        if (!profile && (!error || error.code === 'PGRST116')) {
-          console.log('[Profile] Session exists but no profile. Triggering onboarding.');
-          setShowOnboarding(true);
-        }
-      }
-    };
-    checkProfileStatus();
-  }, [userData, user]);
+    // This effect previously triggered onboarding if profile was missing
+    // Removed to prevent race conditions with login flow
+  }, []);
 
   useEffect(() => {
     let animation: Animated.CompositeAnimation | null = null;
@@ -383,7 +367,7 @@ const Profile = () => {
           .from('coupons')
           .insert({
             code,
-            description: `Referral invite from ${userData.name || 'Only2U customer'}`,
+            description: `Referral invite from ${userData.name || 'Just4U customer'}`,
             discount_type: 'fixed',
             discount_value: 100,
             max_uses: null,
@@ -477,7 +461,7 @@ const Profile = () => {
     await loadReferralData();
   };
 
-  const PLAY_STORE_LINK = 'https://play.google.com/store/apps/details?id=com.only2u.only2u';
+  const PLAY_STORE_LINK = 'https://play.google.com/store/apps/details?id=com.just4u.just4u';
   const APP_STORE_LINK = 'https://apps.apple.com/in/app/only2u-virtual-try-on-store/id6753112805';
 
   const handleShareReferral = async () => {
@@ -491,7 +475,7 @@ const Profile = () => {
     }
 
     const message =
-      `🎉 Download Only2U and get ₹100 off your first order!\n\n` +
+      `🎉 Download Just4U and get ₹100 off your first order!\n\n` +
       `Use my referral code: ${referralCode}\n\n` +
       `📱 Download Links:\n` +
       `• Android: ${PLAY_STORE_LINK}\n\n` +
@@ -581,7 +565,7 @@ const Profile = () => {
           code: welcomeCoupon.code,
           referralCode: referralUsage.referral_code,
           discountValue: welcomeCoupon.discount_value || 100,
-          description: welcomeCoupon.description || 'Welcome to Only2U! ₹100 off your first order',
+          description: welcomeCoupon.description || 'Welcome to Just4U! ₹100 off your first order',
         });
       } else {
         setReferralWelcomeCoupon(null);
@@ -1325,7 +1309,7 @@ const Profile = () => {
       Toast.show({
         type: 'success',
         text1: 'Login Successful',
-        text2: 'Welcome to Only2U!',
+        text2: 'Welcome to Just4U!',
       });
 
       // Force refresh user data
@@ -1370,7 +1354,7 @@ const Profile = () => {
     try {
       setError(null);
 
-      const redirectUrl = 'only2u://'; // Hardcoded for APK build
+      const redirectUrl = 'just4u://'; // Hardcoded for APK build
 
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -1400,7 +1384,7 @@ const Profile = () => {
             Toast.show({
               type: 'success',
               text1: 'Google Login Successful',
-              text2: 'Welcome to Only2U!',
+              text2: 'Welcome to Just4U!',
             });
             // Check for profile creation need
             const { data: { user: authUser } } = await supabase.auth.getUser();
@@ -1446,7 +1430,7 @@ const Profile = () => {
             Toast.show({
               type: 'success',
               text1: 'Google Login Successful',
-              text2: 'Welcome to Only2U!',
+              text2: 'Welcome to Just4U!',
             });
             // Check for profile creation need
             const { data: { user: authUser } } = await supabase.auth.getUser();
@@ -1870,7 +1854,7 @@ const Profile = () => {
                 </View>
               </View>
               <View style={styles.profileTextContainer}>
-                <Text style={styles.loginPromptTitle}>Welcome to Only2U</Text>
+                <Text style={styles.loginPromptTitle}>Welcome to Just4U</Text>
                 <Text style={styles.loginPromptSubtitle}>Login to access your profile, orders, and wishlist</Text>
                 <TouchableOpacity
                   style={styles.loginButton}
@@ -2116,8 +2100,8 @@ const Profile = () => {
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Text style={styles.footerText}>Only2U v1.0.2</Text>
-          <Text style={styles.footerText}>© 2025 Only2U Fashion Private Limited</Text>
+          <Text style={styles.footerText}>Just4U v1.0.2</Text>
+          <Text style={styles.footerText}>© 2025 Just4U</Text>
         </View>
       </ScrollView>
 
@@ -2381,15 +2365,7 @@ const Profile = () => {
                   </TouchableOpacity>
 
                   {/* Skip link */}
-                  <TouchableOpacity
-                    onPress={() => setShowOnboarding(false)}
-                    style={{ alignItems: 'center', paddingVertical: 16, marginTop: 8 }}
-                    activeOpacity={0.6}
-                  >
-                    <Text style={{ color: '#888', fontWeight: '600', fontSize: 14 }}>
-                      Skip for now
-                    </Text>
-                  </TouchableOpacity>
+
                 </ScrollView>
               </View>
             </View>
@@ -2495,7 +2471,7 @@ const Profile = () => {
               <View style={{ flex: 1 }}>
                 <Text style={styles.photoTutorialTitle}>How to Become a Vendor</Text>
                 <Text style={styles.photoTutorialSubtitle}>
-                  Learn the simple steps to start selling on Only2U
+                  Learn the simple steps to start selling on Just4U
                 </Text>
               </View>
               <TouchableOpacity onPress={() => setShowSellerTutorialModal(false)}>
@@ -2577,7 +2553,7 @@ const Profile = () => {
               <View style={{ flex: 1 }}>
                 <Text style={styles.photoTutorialTitle}>How to Join as Influencer</Text>
                 <Text style={styles.photoTutorialSubtitle}>
-                  Discover how to earn commissions promoting Only2U products
+                  Discover how to earn commissions promoting Just4U products
                 </Text>
               </View>
               <TouchableOpacity onPress={() => setShowInfluencerTutorialModal(false)}>
@@ -2848,8 +2824,8 @@ const Profile = () => {
             </Text>
             <Text style={styles.permissionBody}>
               {permissionModal.context === 'camera'
-                ? 'Allow Only2U to use your camera to capture a fresh profile photo.'
-                : 'Allow Only2U to access your library so you can pick a profile photo.'}
+                ? 'Allow Just4U to use your camera to capture a fresh profile photo.'
+                : 'Allow Just4U to access your library so you can pick a profile photo.'}
             </Text>
             <View style={styles.permissionActions}>
               <TouchableOpacity
@@ -3177,7 +3153,7 @@ const Profile = () => {
                           <View style={styles.feedbackAdminResponse}>
                             <View style={styles.feedbackAdminResponseHeader}>
                               <View style={styles.feedbackAdminBadge}>
-                                <Text style={styles.feedbackAdminBadgeText}>Team Only2U</Text>
+                                <Text style={styles.feedbackAdminBadgeText}>Team Just4U</Text>
                               </View>
                             </View>
                             <Text style={styles.feedbackAdminResponseText}>
