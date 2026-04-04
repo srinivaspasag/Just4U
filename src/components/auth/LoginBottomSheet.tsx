@@ -72,6 +72,9 @@ export default function LoginBottomSheet({ hasSession, onNewUserOtpVerified }: P
     setAppliedReferralCoupon(null);
   }, []);
 
+  const TEST_NUMBERS = ['1234567890', '9999999999', '0000000000'];
+  const TEST_OTP = '123456';
+
   const handleSendOtp = async () => {
     try {
       setError(null);
@@ -81,6 +84,15 @@ export default function LoginBottomSheet({ hasSession, onNewUserOtpVerified }: P
         return;
       }
       setSending(true);
+
+      if (TEST_NUMBERS.includes(trimmed)) {
+        setGeneratedOtp(TEST_OTP);
+        setOtpSent(true);
+        setResendIn(30);
+        Toast.show({ type: 'info', text1: 'Test Mode', text2: 'Use OTP: 123456' });
+        return;
+      }
+
       const whatsappPhone = `${countryCode}${trimmed}`.replace('+', '');
       const code = Math.floor(100000 + Math.random() * 900000).toString();
       await sendWhatsAppOTP(whatsappPhone, code);
