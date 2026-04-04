@@ -1,0 +1,6 @@
+api/
+auth-api/
+node_modules/
+.expo/
+ios/
+android/
