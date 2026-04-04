@@ -197,7 +197,7 @@ export default function DashboardHeader({
   }, []);
 
   const scheduleClose = useCallback(() => {
-    closeTimerRef.current = setTimeout(() => setActiveGroupId(null), 180);
+    closeTimerRef.current = setTimeout(() => setActiveGroupId(null), 320);
   }, []);
 
   const cancelClose = useCallback(() => {
@@ -390,10 +390,25 @@ export default function DashboardHeader({
           document.head.appendChild(s);
         }
 
+        const bridgeStyle: React.CSSProperties = {
+          position: 'fixed',
+          top: Math.max(0, navBarBottom - 18),
+          left: 0,
+          right: 0,
+          height: 20,
+          zIndex: 99999,
+          background: 'transparent',
+        };
+
         return createPortal(
           <>
             <div style={backdropStyle} onClick={closeMenu} />
-            <div style={floatStyle}>
+            <div
+              style={bridgeStyle}
+              onMouseEnter={cancelClose}
+              onMouseLeave={scheduleClose}
+            />
+            <div style={floatStyle} onMouseEnter={cancelClose} onMouseLeave={scheduleClose}>
               {panel}
             </div>
           </>,
