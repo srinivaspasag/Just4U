@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View, Text, Modal, TouchableOpacity, TextInput,
   KeyboardAvoidingView, Keyboard, ScrollView, ActivityIndicator,
-  Platform, StyleSheet,
+  Platform, StyleSheet, useWindowDimensions, Animated,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, Feather } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
@@ -30,25 +30,51 @@ export interface AppliedReferral {
   type?: 'referral' | 'coupon';
 }
 
+const BRAND = '#2D033B';
+const BRAND_LIGHT = '#F3ECFA';
+const ACCENT = '#D4AF37';
+const SURFACE = '#FFFFFF';
+const BORDER = '#E5E5E5';
+const BORDER_FOCUS = '#442061';
+const TEXT_PRIMARY = '#1A1A1B';
+const TEXT_SECONDARY = '#777';
+const TEXT_MUTED = '#AAA';
+const ERROR_RED = '#E53935';
+const SUCCESS_GREEN = '#25D366';
+
+const OTP_BOX_COUNT = 6;
+
 export default function LoginBottomSheet({ hasSession, onNewUserOtpVerified }: Props) {
   const rootNav = useNavigation<any>();
   const { isLoginSheetVisible, hideLoginSheet } = useLoginSheet();
   const { refreshUserData } = useUser();
+  const { width: screenWidth } = useWindowDimensions();
+  const isDesktop = screenWidth > 768;
 
   const [countryCode, setCountryCode] = useState('+91');
   const [phone, setPhone] = useState('');
-  const [otp, setOtp] = useState('');
+  const [otpDigits, setOtpDigits] = useState<string[]>(Array(OTP_BOX_COUNT).fill(''));
   const [generatedOtp, setGeneratedOtp] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [otpSent, setOtpSent] = useState(false);
   const [resendIn, setResendIn] = useState(0);
+  const [phoneFocused, setPhoneFocused] = useState(false);
 
   const [referralCodeInput, setReferralCodeInput] = useState('');
   const [referralCodeState, setReferralCodeState] = useState<'idle' | 'checking' | 'valid' | 'invalid'>('idle');
   const [referralCodeMessage, setReferralCodeMessage] = useState('');
   const [appliedReferralCoupon, setAppliedReferralCoupon] = useState<AppliedReferral | null>(null);
+
+  const otpRefs = useRef<(TextInput | null)[]>([]);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (isLoginSheetVisible) {
+      Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: true }).start();
+    }
+  }, [isLoginSheetVisible, fadeAnim]);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -59,7 +85,7 @@ export default function LoginBottomSheet({ hasSession, onNewUserOtpVerified }: P
   const resetState = useCallback(() => {
     setCountryCode('+91');
     setPhone('');
-    setOtp('');
+    setOtpDigits(Array(OTP_BOX_COUNT).fill(''));
     setGeneratedOtp(null);
     setError(null);
     setSending(false);
@@ -71,6 +97,36 @@ export default function LoginBottomSheet({ hasSession, onNewUserOtpVerified }: P
     setReferralCodeMessage('');
     setAppliedReferralCoupon(null);
   }, []);
+
+  const otp = otpDigits.join('');
+
+  const handleOtpChange = (text: string, index: number) => {
+    if (text.length > 1) {
+      const chars = text.replace(/\D/g, '').split('').slice(0, OTP_BOX_COUNT);
+      const newDigits = [...otpDigits];
+      chars.forEach((ch, i) => { if (index + i < OTP_BOX_COUNT) newDigits[index + i] = ch; });
+      setOtpDigits(newDigits);
+      const nextIdx = Math.min(index + chars.length, OTP_BOX_COUNT - 1);
+      otpRefs.current[nextIdx]?.focus();
+      return;
+    }
+    const cleaned = text.replace(/\D/g, '');
+    const newDigits = [...otpDigits];
+    newDigits[index] = cleaned;
+    setOtpDigits(newDigits);
+    if (cleaned && index < OTP_BOX_COUNT - 1) {
+      otpRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyPress = (e: any, index: number) => {
+    if (e.nativeEvent.key === 'Backspace' && !otpDigits[index] && index > 0) {
+      otpRefs.current[index - 1]?.focus();
+      const newDigits = [...otpDigits];
+      newDigits[index - 1] = '';
+      setOtpDigits(newDigits);
+    }
+  };
 
   const TEST_NUMBERS = ['1234567890', '9999999999', '0000000000'];
   const TEST_OTP = '123456';
@@ -129,7 +185,7 @@ export default function LoginBottomSheet({ hasSession, onNewUserOtpVerified }: P
 
         if (coupon && !couponError) {
           setReferralCodeState('valid');
-          setReferralCodeMessage('Coupon code applied! You will receive \u20B9100 off on your first order.');
+          setReferralCodeMessage('Coupon applied! ₹100 off on your first order.');
           setAppliedReferralCoupon({ code: trimmed, referralCodeId: coupon.id, type: 'coupon' });
           return;
         }
@@ -145,12 +201,12 @@ export default function LoginBottomSheet({ hasSession, onNewUserOtpVerified }: P
       }
 
       setReferralCodeState('valid');
-      setReferralCodeMessage('Referral code applied! You will receive \u20B9100 off on your first order.');
+      setReferralCodeMessage('Referral applied! ₹100 off on your first order.');
       setAppliedReferralCoupon({ code: trimmed, referralCodeId: validation.referralCodeId, type: 'referral' });
     } catch (err) {
       console.error('Referral code apply error:', err);
       setReferralCodeState('invalid');
-      setReferralCodeMessage('Unable to verify referral code. Please try again.');
+      setReferralCodeMessage('Unable to verify. Please try again.');
       setAppliedReferralCoupon(null);
     }
   };
@@ -216,14 +272,14 @@ export default function LoginBottomSheet({ hasSession, onNewUserOtpVerified }: P
     try {
       setError(null);
       const trimmed = phone.replace(/\D/g, '');
-      if (!otp || otp.trim().length < 6) {
+      if (!otp || otp.length < 6) {
         setError('Enter the 6-digit OTP');
         return;
       }
       setVerifying(true);
 
-      if (otp.trim() !== generatedOtp) {
-        setError('Invalid OTP');
+      if (otp !== generatedOtp) {
+        setError('Invalid OTP. Please try again.');
         setVerifying(false);
         return;
       }
@@ -267,356 +323,553 @@ export default function LoginBottomSheet({ hasSession, onNewUserOtpVerified }: P
 
   if (!isLoginSheetVisible || hasSession) return null;
 
+  const cardMaxWidth = isDesktop ? 440 : screenWidth;
+
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={() => { hideLoginSheet(); resetState(); }}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.flex}>
-        <View style={s.backdrop}>
-          <View style={s.sheet}>
-            <View style={s.handleRow}>
-              <View style={s.handle} />
-            </View>
-
-            <View style={s.headerBlock}>
-              <Text style={s.headerTitle}>Welcome back</Text>
-              <Text style={s.headerSubtitle}>Login to track orders, wishlist, and get offers</Text>
-            </View>
-
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 8 }}>
-              {/* Perks */}
-              <View style={s.perksRow}>
-                <View style={s.perkItem}>
-                  <Ionicons name="shield-checkmark-outline" size={16} color={colors.success} />
-                  <Text style={s.perkText}>Secure OTP</Text>
-                </View>
-                <View style={s.perkItem}>
-                  <Ionicons name="heart-outline" size={16} color={colors.primary} />
-                  <Text style={s.perkText}>Save Wishlist</Text>
-                </View>
-                <View style={s.perkItem}>
-                  <Ionicons name="pricetag-outline" size={16} color={colors.primary} />
-                  <Text style={s.perkText}>Exclusive Offers</Text>
-                </View>
-              </View>
-
-              {/* Phone input */}
-              <Text style={s.fieldLabel}>Enter your mobile number</Text>
-              <View style={s.phoneRow}>
-                <TextInput value={countryCode} onChangeText={setCountryCode} style={s.countryCodeInput} keyboardType="phone-pad" />
-                <View style={s.phoneDivider} />
-                <TextInput value={phone} onChangeText={setPhone} placeholder="9876543210" placeholderTextColor={colors.textDisabled} style={s.phoneInput} keyboardType="phone-pad" returnKeyType="done" maxLength={15} />
-              </View>
-
-              {/* Referral code */}
-              <View style={{ marginTop: 16 }}>
-                <Text style={s.fieldLabel}>Have a referral code? (optional)</Text>
-                <View style={[s.referralRow, {
-                  borderColor: referralCodeState === 'valid' ? '#A7F3D0' : referralCodeState === 'invalid' ? '#FECACA' : colors.borderLight,
-                }]}>
-                  <TextInput
-                    value={referralCodeInput}
-                    onChangeText={(text) => {
-                      setReferralCodeInput(text.toUpperCase());
-                      if (referralCodeState !== 'idle') { setReferralCodeState('idle'); setReferralCodeMessage(''); setAppliedReferralCoupon(null); }
-                    }}
-                    placeholder="ENTER CODE"
-                    placeholderTextColor={colors.textDisabled}
-                    style={s.referralInput}
-                    autoCapitalize="characters"
-                  />
-                  <TouchableOpacity
-                    style={[s.applyBtn, { backgroundColor: referralCodeState === 'valid' ? colors.success : colors.primary }]}
-                    onPress={handleApplyReferralCode}
-                    disabled={referralCodeState === 'checking'}
-                  >
-                    {referralCodeState === 'checking' ? (
-                      <ActivityIndicator color="#fff" size="small" />
-                    ) : (
-                      <Text style={s.applyBtnText}>{referralCodeState === 'valid' ? 'Applied' : 'Apply'}</Text>
-                    )}
-                  </TouchableOpacity>
-                </View>
-                {!!referralCodeMessage && (
-                  <Text style={{ marginTop: 6, fontSize: 12, color: referralCodeState === 'valid' ? colors.success : colors.error }}>{referralCodeMessage}</Text>
-                )}
-              </View>
-
-              {/* Send / Resend OTP */}
-              {!otpSent ? (
-                <TouchableOpacity disabled={sending} onPress={handleSendOtp} style={[s.primaryBtn, sending && s.primaryBtnDisabled]}>
-                  <Text style={s.primaryBtnText}>{sending ? 'Sending...' : 'Send OTP'}</Text>
+    <Modal visible transparent animationType="fade" onRequestClose={() => { hideLoginSheet(); resetState(); }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={st.flex}>
+        {/* Dark overlay backdrop */}
+        <TouchableOpacity
+          style={st.backdrop}
+          activeOpacity={1}
+          onPress={() => { hideLoginSheet(); resetState(); }}
+        >
+          <Animated.View style={[
+            st.cardOuter,
+            { maxWidth: cardMaxWidth, opacity: fadeAnim, transform: [{ translateY: fadeAnim.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] },
+          ]}>
+            <TouchableOpacity activeOpacity={1}>
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={st.cardContent}
+              >
+                {/* ── Close button ── */}
+                <TouchableOpacity
+                  style={st.closeBtn}
+                  onPress={() => { hideLoginSheet(); resetState(); }}
+                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                >
+                  <Feather name="x" size={20} color={TEXT_SECONDARY} />
                 </TouchableOpacity>
-              ) : (
-                <View style={s.resendRow}>
-                  <Text style={{ color: colors.textSecondary }}>{resendIn > 0 ? `Resend in ${resendIn}s` : 'You can resend now'}</Text>
-                  <TouchableOpacity disabled={resendIn > 0} onPress={handleSendOtp}>
-                    <Text style={{ color: resendIn > 0 ? colors.textDisabled : colors.primary, fontWeight: '800' }}>Resend OTP</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
 
-              {/* OTP input + verify */}
-              {otpSent && (
-                <View style={{ marginTop: 16 }}>
-                  <View style={s.otpHeaderRow}>
-                    <Text style={s.fieldLabel}>Enter OTP</Text>
+                {/* ── Logo & header ── */}
+                <View style={st.logoSection}>
+                  <Text style={st.logoText}>JUST4U</Text>
+                  <Text style={st.subtitle}>Login or Signup</Text>
+                </View>
+
+                {/* ── Perks row ── */}
+                <View style={st.perksRow}>
+                  {[
+                    { icon: 'shield' as const, label: 'Secure OTP', color: SUCCESS_GREEN },
+                    { icon: 'heart' as const, label: 'Save Wishlist', color: BRAND },
+                    { icon: 'tag' as const, label: 'Exclusive Offers', color: ACCENT },
+                  ].map((p) => (
+                    <View key={p.label} style={st.perkItem}>
+                      <Feather name={p.icon} size={13} color={p.color} />
+                      <Text style={st.perkText}>{p.label}</Text>
+                    </View>
+                  ))}
+                </View>
+
+                {/* ── Phone input ── */}
+                <Text style={st.label}>Mobile Number</Text>
+                <View style={[st.phoneRow, phoneFocused && st.inputFocused]}>
+                  <Text style={st.countryCode}>{countryCode}</Text>
+                  <View style={st.phoneDivider} />
+                  <TextInput
+                    value={phone}
+                    onChangeText={(t) => { setPhone(t); setError(null); }}
+                    placeholder="Enter mobile number"
+                    placeholderTextColor={TEXT_MUTED}
+                    style={st.phoneInput}
+                    keyboardType="phone-pad"
+                    returnKeyType="done"
+                    maxLength={15}
+                    onFocus={() => setPhoneFocused(true)}
+                    onBlur={() => setPhoneFocused(false)}
+                  />
+                </View>
+
+                {/* ── Referral code (collapsible look) ── */}
+                <View style={st.referralSection}>
+                  <Text style={[st.label, { marginBottom: 6 }]}>Referral / Coupon Code (optional)</Text>
+                  <View style={[st.referralRow, {
+                    borderColor: referralCodeState === 'valid' ? SUCCESS_GREEN : referralCodeState === 'invalid' ? ERROR_RED : BORDER,
+                  }]}>
+                    <TextInput
+                      value={referralCodeInput}
+                      onChangeText={(text) => {
+                        setReferralCodeInput(text.toUpperCase());
+                        if (referralCodeState !== 'idle') { setReferralCodeState('idle'); setReferralCodeMessage(''); setAppliedReferralCoupon(null); }
+                      }}
+                      placeholder="ENTER CODE"
+                      placeholderTextColor={TEXT_MUTED}
+                      style={st.referralInput}
+                      autoCapitalize="characters"
+                    />
                     <TouchableOpacity
-                      onPress={() => Linking.openURL('whatsapp://send?phone=917993980632')}
-                      style={s.whatsappBtn}
+                      style={[st.applyBtn, referralCodeState === 'valid' && { backgroundColor: SUCCESS_GREEN }]}
+                      onPress={handleApplyReferralCode}
+                      disabled={referralCodeState === 'checking'}
                     >
-                      <Ionicons name="logo-whatsapp" size={14} color="#25D366" />
-                      <Text style={s.whatsappText}>Open WhatsApp for OTP</Text>
+                      {referralCodeState === 'checking' ? (
+                        <ActivityIndicator color="#fff" size="small" />
+                      ) : (
+                        <Text style={st.applyBtnText}>{referralCodeState === 'valid' ? '✓ Applied' : 'Apply'}</Text>
+                      )}
                     </TouchableOpacity>
                   </View>
-                  <View style={s.otpInputRow}>
-                    <Ionicons name="key-outline" size={18} color={colors.textDisabled} />
-                    <TextInput value={otp} onChangeText={setOtp} placeholder="123456" placeholderTextColor={colors.textDisabled} style={s.otpInput} keyboardType="number-pad" returnKeyType="done" maxLength={6} />
+                  {!!referralCodeMessage && (
+                    <Text style={[st.inlineMsg, { color: referralCodeState === 'valid' ? SUCCESS_GREEN : ERROR_RED }]}>
+                      {referralCodeMessage}
+                    </Text>
+                  )}
+                </View>
+
+                {/* ── Send OTP button ── */}
+                {!otpSent ? (
+                  <TouchableOpacity
+                    disabled={sending}
+                    onPress={handleSendOtp}
+                    style={[st.primaryBtn, sending && st.primaryBtnDisabled]}
+                    activeOpacity={0.85}
+                  >
+                    {sending ? (
+                      <ActivityIndicator color="#fff" size="small" />
+                    ) : (
+                      <Text style={st.primaryBtnText}>Send OTP via WhatsApp</Text>
+                    )}
+                  </TouchableOpacity>
+                ) : (
+                  <>
+                    {/* ── OTP section ── */}
+                    <View style={st.otpSection}>
+                      <View style={st.otpHeader}>
+                        <Text style={st.label}>Enter 6-digit OTP</Text>
+                        <TouchableOpacity
+                          onPress={() => Linking.openURL('whatsapp://send?phone=917993980632')}
+                          style={st.whatsappChip}
+                        >
+                          <Ionicons name="logo-whatsapp" size={14} color={SUCCESS_GREEN} />
+                          <Text style={st.whatsappChipText}>Open WhatsApp</Text>
+                        </TouchableOpacity>
+                      </View>
+
+                      {/* ── 6 individual OTP boxes ── */}
+                      <View style={st.otpBoxRow}>
+                        {otpDigits.map((digit, idx) => (
+                          <TextInput
+                            key={idx}
+                            ref={(r) => { otpRefs.current[idx] = r; }}
+                            value={digit}
+                            onChangeText={(t) => handleOtpChange(t, idx)}
+                            onKeyPress={(e) => handleOtpKeyPress(e, idx)}
+                            style={[
+                              st.otpBox,
+                              digit ? st.otpBoxFilled : {},
+                            ]}
+                            keyboardType="number-pad"
+                            maxLength={2}
+                            selectTextOnFocus
+                            textContentType="oneTimeCode"
+                          />
+                        ))}
+                      </View>
+
+                      {/* ── Resend row ── */}
+                      <View style={st.resendRow}>
+                        <Text style={st.resendLabel}>
+                          {resendIn > 0 ? `Resend in ${resendIn}s` : "Didn't receive?"}
+                        </Text>
+                        <TouchableOpacity disabled={resendIn > 0} onPress={handleSendOtp}>
+                          <Text style={[st.resendLink, resendIn > 0 && { color: TEXT_MUTED }]}>
+                            Resend OTP
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+
+                    {/* ── Verify button ── */}
+                    <TouchableOpacity
+                      disabled={verifying || otp.length < 6}
+                      onPress={handleVerifyOtp}
+                      style={[st.primaryBtn, (verifying || otp.length < 6) && st.primaryBtnDisabled]}
+                      activeOpacity={0.85}
+                    >
+                      {verifying ? (
+                        <ActivityIndicator color="#fff" size="small" />
+                      ) : (
+                        <Text style={st.primaryBtnText}>Verify & Continue</Text>
+                      )}
+                    </TouchableOpacity>
+                  </>
+                )}
+
+                {/* ── Error message (inline) ── */}
+                {!!error && (
+                  <View style={st.errorRow}>
+                    <Feather name="alert-circle" size={14} color={ERROR_RED} />
+                    <Text style={st.errorText}>{error}</Text>
                   </View>
-                  <TouchableOpacity disabled={verifying} onPress={handleVerifyOtp} style={[s.primaryBtn, verifying && s.primaryBtnDisabled]}>
-                    <Text style={s.primaryBtnText}>{verifying ? 'Verifying...' : 'Verify & Continue'}</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
+                )}
 
-              {!!error && (
-                <View style={s.errorBox}>
-                  <Text style={s.errorTitle}>Error</Text>
-                  <Text style={s.errorText}>{error}</Text>
+                {/* ── Divider ── */}
+                <View style={st.dividerRow}>
+                  <View style={st.dividerLine} />
+                  <Text style={st.dividerText}>or</Text>
+                  <View style={st.dividerLine} />
                 </View>
-              )}
 
-              {/* Secondary CTAs */}
-              <View style={{ marginTop: 6 }}>
-                <TouchableOpacity onPress={() => { hideLoginSheet(); resetState(); }} style={s.guestBtn}>
-                  <Text style={s.guestBtnText}>Continue as Guest</Text>
+                {/* ── Continue as Guest ── */}
+                <TouchableOpacity
+                  onPress={() => { hideLoginSheet(); resetState(); }}
+                  style={st.guestBtn}
+                  activeOpacity={0.7}
+                >
+                  <Text style={st.guestBtnText}>Continue as Guest</Text>
                 </TouchableOpacity>
-                <View style={s.legalRow}>
-                  <TouchableOpacity onPress={() => { try { rootNav.navigate('PrivacyPolicy'); } catch {} }}>
-                    <Text style={s.legalText}>Privacy Policy</Text>
-                  </TouchableOpacity>
-                  <Text style={{ marginHorizontal: 8, color: colors.textDisabled }}>•</Text>
+
+                {/* ── Legal ── */}
+                <View style={st.legalRow}>
+                  <Text style={st.legalMuted}>By continuing, you agree to our </Text>
                   <TouchableOpacity onPress={() => { try { rootNav.navigate('TermsAndConditions'); } catch {} }}>
-                    <Text style={s.legalText}>Terms</Text>
+                    <Text style={st.legalLink}>Terms</Text>
+                  </TouchableOpacity>
+                  <Text style={st.legalMuted}> & </Text>
+                  <TouchableOpacity onPress={() => { try { rootNav.navigate('PrivacyPolicy'); } catch {} }}>
+                    <Text style={st.legalLink}>Privacy Policy</Text>
                   </TouchableOpacity>
                 </View>
-              </View>
-            </ScrollView>
-          </View>
-        </View>
+              </ScrollView>
+            </TouchableOpacity>
+          </Animated.View>
+        </TouchableOpacity>
       </KeyboardAvoidingView>
     </Modal>
   );
 }
 
-const s = StyleSheet.create({
+const st = StyleSheet.create({
   flex: { flex: 1 },
+
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: colors.background,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: 18,
-    paddingTop: 10,
-    paddingBottom: 18,
-    maxHeight: '78%',
-  },
-  handleRow: {
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 10,
+    paddingHorizontal: 16,
   },
-  handle: {
-    width: 44,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: '#D6D6D6',
+
+  cardOuter: {
+    width: '100%',
+    backgroundColor: SURFACE,
+    borderRadius: 20,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '0 20px 60px rgba(0, 0, 0, 0.25)' } as any
+      : {
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 16 },
+          shadowOpacity: 0.2,
+          shadowRadius: 30,
+          elevation: 12,
+        }),
   },
-  headerBlock: {
-    marginBottom: 8,
+
+  cardContent: {
+    paddingHorizontal: 28,
+    paddingTop: 32,
+    paddingBottom: 28,
   },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: colors.textPrimary,
+
+  closeBtn: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+    zIndex: 10,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#F5F5F5',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  headerSubtitle: {
-    marginTop: 4,
-    color: colors.textSecondary,
+
+  logoSection: {
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  logoText: {
+    fontSize: 28,
+    fontWeight: '700',
+    letterSpacing: 5,
+    color: BRAND,
+    fontFamily: Platform.OS === 'web' ? "'Tenor Sans', sans-serif" : undefined,
+  },
+  subtitle: {
+    marginTop: 8,
+    fontSize: 16,
     fontWeight: '500',
+    color: TEXT_SECONDARY,
+    fontFamily: Platform.OS === 'web' ? "'Inter', sans-serif" : undefined,
   },
+
   perksRow: {
     flexDirection: 'row',
-    marginTop: 6,
-    marginBottom: 12,
+    justifyContent: 'center',
+    gap: 16,
+    marginBottom: 24,
+    flexWrap: 'wrap',
   },
   perkItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginRight: 12,
+    gap: 5,
   },
   perkText: {
-    marginLeft: 6,
-    color: colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 11,
+    color: TEXT_SECONDARY,
+    fontWeight: '500',
   },
-  fieldLabel: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginBottom: 6,
-    fontWeight: '700',
+
+  label: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: TEXT_PRIMARY,
+    marginBottom: 8,
     letterSpacing: 0.2,
   },
+
   phoneRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: Platform.OS === 'android' ? 8 : 12,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
+    backgroundColor: '#FAFAFA',
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    height: 52,
+    borderWidth: 1.5,
+    borderColor: BORDER,
   },
-  countryCodeInput: {
-    width: 68,
+  inputFocused: {
+    borderColor: BORDER_FOCUS,
+    backgroundColor: SURFACE,
+  },
+  countryCode: {
     fontSize: 16,
-    fontWeight: '800',
-    color: colors.textPrimary,
+    fontWeight: '700',
+    color: TEXT_PRIMARY,
+    width: 40,
   },
   phoneDivider: {
     width: 1,
-    height: 22,
-    backgroundColor: colors.border,
+    height: 24,
+    backgroundColor: BORDER,
     marginHorizontal: 10,
   },
   phoneInput: {
     flex: 1,
     fontSize: 16,
-    color: colors.textPrimary,
+    color: TEXT_PRIMARY,
+    fontWeight: '500',
+    ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}),
+  },
+
+  referralSection: {
+    marginTop: 16,
   },
   referralRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    borderWidth: 1,
+    backgroundColor: '#FAFAFA',
+    borderRadius: 12,
+    paddingLeft: 14,
+    paddingRight: 4,
+    height: 48,
+    borderWidth: 1.5,
   },
   referralInput: {
     flex: 1,
     fontSize: 14,
-    color: colors.textPrimary,
-    paddingVertical: Platform.OS === 'android' ? 10 : 14,
+    color: TEXT_PRIMARY,
+    fontWeight: '500',
+    letterSpacing: 1,
+    ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}),
   },
   applyBtn: {
-    paddingHorizontal: 14,
+    backgroundColor: BRAND,
+    paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 12,
-    marginLeft: 8,
+    borderRadius: 8,
   },
   applyBtnText: {
     color: '#fff',
     fontWeight: '700',
+    fontSize: 13,
   },
+  inlineMsg: {
+    marginTop: 6,
+    fontSize: 12,
+    fontWeight: '500',
+  },
+
   primaryBtn: {
-    marginTop: 14,
-    backgroundColor: colors.primary,
-    borderRadius: 14,
-    paddingVertical: 14,
+    marginTop: 20,
+    backgroundColor: BRAND,
+    borderRadius: 12,
+    height: 52,
     alignItems: 'center' as const,
-    shadowColor: colors.primary,
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
+    justifyContent: 'center' as const,
+    ...(Platform.OS === 'web'
+      ? { cursor: 'pointer', transition: 'transform 0.15s, box-shadow 0.15s' } as any
+      : {
+          shadowColor: BRAND,
+          shadowOpacity: 0.25,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: 4 },
+          elevation: 4,
+        }),
   },
   primaryBtnDisabled: {
-    backgroundColor: colors.primaryMuted,
+    backgroundColor: '#9E8DB0',
   },
   primaryBtnText: {
     color: '#fff',
-    fontWeight: '900',
-    fontSize: 16,
-  },
-  resendRow: {
-    marginTop: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  otpHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  whatsappBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F0FDF4',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#DCFCE7',
-  },
-  whatsappText: {
-    fontSize: 11,
-    color: '#25D366',
     fontWeight: '700',
-    marginLeft: 4,
+    fontSize: 16,
+    letterSpacing: 0.3,
   },
-  otpInputRow: {
+
+  otpSection: {
+    marginTop: 20,
+  },
+  otpHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  whatsappChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: Platform.OS === 'android' ? 8 : 12,
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+    backgroundColor: '#F0FDF4',
     borderWidth: 1,
-    borderColor: colors.borderLight,
+    borderColor: '#D1FAE5',
   },
-  otpInput: {
+  whatsappChipText: {
+    fontSize: 11,
+    color: SUCCESS_GREEN,
+    fontWeight: '600',
+  },
+
+  otpBoxRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  otpBox: {
     flex: 1,
-    fontSize: 18,
-    color: colors.textPrimary,
-    marginLeft: 10,
-    letterSpacing: 6,
-  },
-  errorBox: {
-    marginTop: 12,
-    backgroundColor: '#FFF0F3',
-    padding: 12,
+    height: 52,
     borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#FFD6DF',
+    borderWidth: 1.5,
+    borderColor: BORDER,
+    backgroundColor: '#FAFAFA',
+    textAlign: 'center' as const,
+    fontSize: 20,
+    fontWeight: '700',
+    color: TEXT_PRIMARY,
+    ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}),
   },
-  errorTitle: {
-    color: colors.error,
-    fontWeight: '900',
+  otpBoxFilled: {
+    borderColor: BORDER_FOCUS,
+    backgroundColor: BRAND_LIGHT,
+  },
+
+  resendRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  resendLabel: {
+    fontSize: 13,
+    color: TEXT_SECONDARY,
+  },
+  resendLink: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: BRAND,
+  },
+
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    backgroundColor: '#FFF5F5',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#FEE2E2',
   },
   errorText: {
-    color: colors.error,
-    marginTop: 4,
+    fontSize: 13,
+    color: ERROR_RED,
+    fontWeight: '500',
+    flex: 1,
   },
+
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 20,
+    marginBottom: 16,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: BORDER,
+  },
+  dividerText: {
+    marginHorizontal: 14,
+    fontSize: 13,
+    color: TEXT_MUTED,
+    fontWeight: '500',
+  },
+
   guestBtn: {
     alignItems: 'center' as const,
-    paddingVertical: 10,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: BORDER,
+    backgroundColor: SURFACE,
   },
   guestBtnText: {
-    color: colors.textSecondary,
-    fontWeight: '800',
+    color: TEXT_PRIMARY,
+    fontWeight: '600',
+    fontSize: 15,
   },
+
   legalRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 4,
+    flexWrap: 'wrap',
+    marginTop: 16,
   },
-  legalText: {
-    color: colors.textSecondary,
-    fontWeight: '600',
+  legalMuted: {
+    fontSize: 11,
+    color: TEXT_MUTED,
+  },
+  legalLink: {
+    fontSize: 11,
+    color: TEXT_SECONDARY,
     textDecorationLine: 'underline' as const,
+    fontWeight: '500',
   },
 });
