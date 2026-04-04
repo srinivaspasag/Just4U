@@ -640,13 +640,57 @@ const ProductDetails = () => {
                   color: variant.color_id ? colorMap.get(variant.color_id) : undefined,
                 }));
                 setVariants(updatedVariants);
+                setAvailableColors([...colorMap.values()]);
                 console.log('✅ Set variants with colors from fetched product:', updatedVariants.length);
+
+                // Extract unique sizes (must happen before return)
+                const sizesFromColorPath = [...new Map(
+                  variantsData
+                    .filter((v) => v.size && v.size.id)
+                    .map((v) => [v.size.id, v.size])
+                ).values()];
+                const sizePriorityColor = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size'];
+                const sortedSizesColor = [...sizesFromColorPath].sort((a, b) => {
+                  const pa = sizePriorityColor.indexOf((a.name || '').trim());
+                  const pb = sizePriorityColor.indexOf((b.name || '').trim());
+                  const priorityA = pa === -1 ? Number.MAX_SAFE_INTEGER : pa;
+                  const priorityB = pb === -1 ? Number.MAX_SAFE_INTEGER : pb;
+                  if (priorityA !== priorityB) return priorityA - priorityB;
+                  return a.name.localeCompare(b.name);
+                });
+                setAvailableSizes(sortedSizesColor);
+                console.log('✅ Set sizes (with colors path):', sortedSizesColor.map(s => s.name));
+
+                // Set default variant
+                if (updatedVariants.length > 0 && !selectedVariant) {
+                  const mVariant = updatedVariants.find((v: any) => v.size?.name?.trim().toUpperCase() === 'M' && v.image_urls && v.image_urls.length > 0);
+                  const defaultVariant = mVariant || updatedVariants.find((v: any) => v.image_urls && v.image_urls.length > 0) || updatedVariants[0];
+                  setSelectedVariant(defaultVariant);
+                }
                 return;
               }
             }
 
             setVariants(variantsData);
             console.log('✅ Set variants from fetched product:', variantsData.length);
+
+            // Extract unique sizes and sort in standard order
+            const sizesFromFetch = [...new Map(
+              variantsData
+                .filter((v) => v.size && v.size.id)
+                .map((v) => [v.size.id, v.size])
+            ).values()];
+            const sizePriorityFetch = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size'];
+            const sortedSizesFetch = [...sizesFromFetch].sort((a, b) => {
+              const pa = sizePriorityFetch.indexOf((a.name || '').trim());
+              const pb = sizePriorityFetch.indexOf((b.name || '').trim());
+              const priorityA = pa === -1 ? Number.MAX_SAFE_INTEGER : pa;
+              const priorityB = pb === -1 ? Number.MAX_SAFE_INTEGER : pb;
+              if (priorityA !== priorityB) return priorityA - priorityB;
+              return a.name.localeCompare(b.name);
+            });
+            setAvailableSizes(sortedSizesFetch);
+            console.log('✅ Set sizes from fetched product:', sortedSizesFetch.map(s => s.name));
 
             // Set default variant (prioritize M size, then first variant with images)
             if (variantsData.length > 0 && !selectedVariant) {
