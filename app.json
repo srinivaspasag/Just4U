@@ -11,7 +11,26 @@
       "web"
     ],
     "web": {
-      "favicon": "./assets/icon.png"
+      "favicon": "./src/assets/icon.png",
+      "name": "Just4U — Fashion & Lifestyle Store",
+      "shortName": "Just4U",
+      "description": "Shop the latest fashion, sarees, kurtis, lehengas and more with AI-powered try-on. Free delivery. 7-day returns.",
+      "lang": "en",
+      "scope": "/",
+      "themeColor": "#F53F7A",
+      "backgroundColor": "#ffffff",
+      "display": "standalone",
+      "orientation": "portrait",
+      "startUrl": "/home",
+      "meta": {
+        "description": "Shop the latest fashion, sarees, kurtis, lehengas and more with AI-powered try-on. Free delivery. 7-day returns.",
+        "og:title": "Just4U — Fashion & Lifestyle Store",
+        "og:description": "Discover trending styles with AI try-on. Free delivery on all orders. 7-day easy returns.",
+        "og:type": "website",
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Just4U — Fashion & Lifestyle Store",
+        "twitter:description": "Trending fashion with AI-powered virtual try-on."
+      }
     },
     "experiments": {
       "tsconfigPaths": true
@@ -25,21 +44,23 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/icon.png",
+          "icon": "./src/assets/icon.png",
           "color": "#ffffff"
         }
       ]
     ],
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./src/assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/icon.png",
+      "image": "./src/assets/icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
     "assetBundlePatterns": [
-      "**/*"
+      "assets/**/*",
+      "components/**/*",
+      "screens/**/*"
     ],
     "ios": {
       "supportsTablet": true,
@@ -64,7 +85,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
+        "foregroundImage": "./src/assets/icon.png",
         "backgroundColor": "#ffffff"
       },
       "package": "com.just4u.just4u",

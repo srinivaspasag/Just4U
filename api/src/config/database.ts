@@ -7,7 +7,7 @@ const rawUrl = process.env.DATABASE_URL || '';
 const cleanUrl = rawUrl.trim().replace(/^`(.*)`$/, '$1').replace(/^"(.*)"$/, '$1').replace(/^'(.*)'$/, '$1');
 
 export const pool = new Pool({
-  connectionString: 'postgresql://postgres:Only2usuperadmin@db.ljnheixbsweamlbntwvh.supabase.co:5432/postgres',
+  connectionString: cleanUrl || '',
   ssl: {
     rejectUnauthorized: false,
   },

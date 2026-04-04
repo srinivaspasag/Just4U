@@ -4,12 +4,12 @@ const options: swaggerJsdoc.Options = {
     definition: {
         openapi: '3.0.3',
         info: {
-            title: 'Only2U WhatsApp Authentication API',
+            title: 'Just4U WhatsApp Authentication API',
             version: '1.0.0',
             description: 'REST API for WhatsApp OTP Authentication',
             contact: {
-                name: 'Only2U API Support',
-                email: 'support@only2u.app',
+                name: 'Just4U API Support',
+                email: 'support@just4u.app',
             },
         },
         servers: [
@@ -18,7 +18,7 @@ const options: swaggerJsdoc.Options = {
                 description: 'Local development server',
             },
             {
-                url: 'https://auth-api.only2u.app/api',
+                url: 'https://auth-api.just4u.app/api',
                 description: 'Production server',
             },
         ],

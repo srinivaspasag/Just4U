@@ -22,7 +22,7 @@ app.use(express.urlencoded({ extended: true }));
 // Swagger UI
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
     customCss: '.swagger-ui .topbar { display: none }',
-    customSiteTitle: 'Only2U Auth API Documentation',
+    customSiteTitle: 'Just4U Auth API Documentation',
 }));
 app.get('/api-docs.json', (_req, res) => {
     res.json(swaggerSpec);
@@ -134,7 +134,7 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 });
 
 app.listen(PORT, () => {
-    console.log(`🚀 Only2U Auth API Server running on port ${PORT}`);
+    console.log(`🚀 Just4U Auth API Server running on port ${PORT}`);
     console.log(`📊 Health check: http://localhost:${PORT}/api/health`);
     console.log(`📚 API Documentation: http://localhost:${PORT}/api-docs`);
 });

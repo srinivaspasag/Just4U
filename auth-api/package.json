@@ -1,7 +1,7 @@
 {
-    "name": "only2u-auth-api",
+    "name": "just4u-auth-api",
     "version": "1.0.0",
-    "description": "WhatsApp OTP Authentication API for Only2U",
+    "description": "WhatsApp OTP Authentication API for Just4U",
     "main": "dist/server.js",
     "scripts": {
         "dev": "npx ts-node-dev --respawn --transpile-only src/server.ts",

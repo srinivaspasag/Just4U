@@ -1,6 +1,8 @@
 import express from 'express';
 import bodyParser from 'body-parser';
 import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import swaggerUi from 'swagger-ui-express';
 
@@ -18,18 +20,59 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-// Middleware
-app.use(cors({
-  origin: '*',
-  credentials: true,
+// Security headers
+app.use(helmet({
+  contentSecurityPolicy: false, // Disabled for Swagger UI
 }));
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
+
+// Rate limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per windowMs
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    data: null,
+    error: { code: 'RATE_LIMIT', message: 'Too many requests, please try again later.' },
+  },
+});
+app.use('/api/', limiter);
+
+// Stricter rate limit for payment endpoints
+const paymentLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: {
+    success: false,
+    data: null,
+    error: { code: 'RATE_LIMIT', message: 'Too many payment requests.' },
+  },
+});
+app.use('/api/payments', paymentLimiter);
+app.use('/api/refunds', paymentLimiter);
+
+// CORS
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || '').split(',').filter(Boolean);
+app.use(cors({
+  origin: allowedOrigins.length > 0
+    ? (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+          callback(null, true);
+        } else {
+          callback(new Error('Not allowed by CORS'));
+        }
+      }
+    : '*', // Fallback to open CORS only if not configured
+  credentials: allowedOrigins.length > 0,
+}));
+app.use(bodyParser.json({ limit: '10mb' }));
+app.use(bodyParser.urlencoded({ extended: true, limit: '10mb' }));
 
 // Swagger UI
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   customCss: '.swagger-ui .topbar { display: none }',
-  customSiteTitle: 'Only2U API Documentation',
+  customSiteTitle: 'Just4U API Documentation',
 }));
 app.get('/api-docs.json', (_req, res) => {
   res.json(swaggerSpec);
@@ -114,7 +157,7 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 });
 
 app.listen(PORT, () => {
-  console.log(`🚀 Only2U API Server running on port ${PORT}`);
+  console.log(`🚀 Just4U API Server running on port ${PORT}`);
   console.log(`📊 Health check: http://localhost:${PORT}/api/health`);
   console.log(`📚 API Documentation: http://localhost:${PORT}/api-docs`);
 });
