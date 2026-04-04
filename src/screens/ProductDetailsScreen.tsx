@@ -1455,7 +1455,7 @@ const ProductDetails = () => {
   const addToAllCollection = async () => {
     if (!userData?.id || !productData?.id) {
       console.log('No user ID or product ID, cannot add to collection');
-      return;
+      return false;
     }
 
     // Show toast immediately when heart is clicked
@@ -3192,13 +3192,17 @@ const ProductDetails = () => {
         <TouchableOpacity
           style={styles.wishlistButton}
           onPress={async () => {
-            if (heartLoading) return; // Prevent rapid clicks
+            if (heartLoading) return;
+
+            if (!userData?.id) {
+              showLoginSheet();
+              return;
+            }
 
             setHeartLoading(true);
 
             try {
               if (isInWishlist(productData.id.toString())) {
-                // Show collection sheet to manually remove from collections
                 setSelectedProduct({
                   id: productData.id,
                   name: productData.name,
@@ -3215,10 +3219,8 @@ const ProductDetails = () => {
                 });
                 setShowCollectionSheet(true);
               } else {
-                // Add to "All" collection first
                 const success = await addToAllCollection();
                 if (success) {
-                  // Set product data first
                   const productForSheet = {
                     id: productData.id,
                     name: productData.name,
@@ -3235,8 +3237,6 @@ const ProductDetails = () => {
                   };
 
                   setSelectedProduct(productForSheet);
-
-                  // Use a small delay to ensure state is updated before opening sheet
                   setTimeout(() => {
                     setShowCollectionSheet(true);
                   }, 100);
