@@ -3623,6 +3623,14 @@ const ProductDetails = () => {
             {/* Thin divider between price and options */}
             <View style={styles.sectionDivider} />
 
+            {/* Free Delivery Banner */}
+            <View style={styles.freeDeliveryBanner}>
+              <Feather name="truck" size={16} color="#038D63" />
+              <Text style={styles.freeDeliveryText}>Free Delivery</Text>
+            </View>
+
+            <View style={styles.sectionDivider} />
+
             {/* Product Options & Actions Section */}
             <View style={styles.productOptionsSection}>
               {/* Size Selection */}
@@ -3992,6 +4000,23 @@ const ProductDetails = () => {
                     </Text>
                   </View>
                 )}
+
+                {/* Sold By Card */}
+                <View style={styles.soldByCard}>
+                  <View style={styles.soldByHeader}>
+                    <View style={styles.soldByStoreIcon}>
+                      <Feather name="shopping-bag" size={18} color="#442061" />
+                    </View>
+                    <View style={styles.soldByInfo}>
+                      <Text style={styles.soldByLabel}>Sold by</Text>
+                      <Text style={styles.soldByName}>{vendorName}</Text>
+                    </View>
+                    <TouchableOpacity style={styles.viewShopBtn}>
+                      <Text style={styles.viewShopText}>View Shop</Text>
+                      <Feather name="chevron-right" size={14} color="#442061" />
+                    </TouchableOpacity>
+                  </View>
+                </View>
               </View>
             )}
 
@@ -4014,6 +4039,26 @@ const ProductDetails = () => {
                           <Text style={styles.overallReviewCountText}>{totalReviews} reviews</Text>
                         </View>
                       </View>
+
+                      {/* Rating Progress Bars */}
+                      {totalReviews > 0 && (
+                        <View style={styles.ratingBarsContainer}>
+                          {[5, 4, 3, 2, 1].map((star) => {
+                            const count = reviews.filter((r: any) => Math.round(r.rating) === star).length;
+                            const percentage = totalReviews > 0 ? (count / totalReviews) * 100 : 0;
+                            return (
+                              <View key={star} style={styles.ratingBarRow}>
+                                <Text style={styles.ratingBarLabel}>{star}</Text>
+                                <Ionicons name="star" size={10} color="#F59E0B" />
+                                <View style={styles.ratingBarTrack}>
+                                  <View style={[styles.ratingBarFill, { width: `${percentage}%` }]} />
+                                </View>
+                                <Text style={styles.ratingBarCount}>{count}</Text>
+                              </View>
+                            );
+                          })}
+                        </View>
+                      )}
 
                       {/* Filter Controls */}
                       <View style={styles.filterControlsContainer}>
@@ -6017,10 +6062,10 @@ const styles = StyleSheet.create({
   },
   // Hero price — large, bold, dominant
   price: {
-    fontSize: 38,
-    fontWeight: '800',
+    fontSize: 24,
+    fontWeight: '700',
     color: colors.textPrimary,
-    letterSpacing: -0.5,
+    letterSpacing: -0.3,
     fontFamily: typography.fontFamily.default,
   },
   // MRP + discount on one muted line below the hero price
@@ -6031,19 +6076,17 @@ const styles = StyleSheet.create({
   },
   // MRP — small, muted, struck through
   originalPrice: {
-    fontSize: 12,
-    color: colors.textTertiary,
+    fontSize: 14,
+    color: '#999',
     textDecorationLine: 'line-through',
     fontFamily: typography.fontFamily.default,
   },
   // Discount — elegant accent gold inline pill (not the loud green)
   discount: {
-    fontSize: 11,
-    color: colors.accent,
-    fontWeight: '700',
+    fontSize: 14,
+    color: '#038D63',
+    fontWeight: '600',
     fontFamily: typography.fontFamily.default,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
   },
   sectionContainer: {
     marginBottom: 20,
@@ -6056,11 +6099,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sectionTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    fontFamily: typography.fontFamily.default,
   },
   sizeGuide: {
     fontSize: 13,
@@ -6073,28 +6115,29 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sizeOption: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    minWidth: 52,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#DDD',
+    backgroundColor: '#FFFFFF',
+    minWidth: 48,
     alignItems: 'center',
     justifyContent: 'center',
   },
   selectedSizeOption: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primary,
+    borderColor: '#442061',
+    backgroundColor: '#F3ECFA',
   },
   sizeText: {
     fontSize: 14,
-    color: colors.textSecondary,
-    fontWeight: '600',
+    color: '#666',
+    fontWeight: '500',
+    fontFamily: typography.fontFamily.default,
   },
   selectedSizeText: {
-    color: '#fff',
-    fontWeight: '700',
+    color: '#442061',
+    fontWeight: '600',
   },
   colorsContainer: {
     flexDirection: 'row',
@@ -6411,9 +6454,9 @@ const styles = StyleSheet.create({
   },
   optionSectionTitle: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#111',
-    letterSpacing: 0.3,
+    fontWeight: '600',
+    color: '#333',
+    fontFamily: typography.fontFamily.default,
   },
   selectedOptionBadge: {
     fontSize: 13,
@@ -9270,6 +9313,108 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     color: '#fff',
+  },
+  freeDeliveryBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 4,
+  },
+  freeDeliveryText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#038D63',
+    fontFamily: typography.fontFamily.default,
+  },
+  soldByCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#EEE',
+    padding: 16,
+    marginTop: 16,
+    marginBottom: 16,
+  },
+  soldByHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  soldByStoreIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#F3ECFA',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  soldByInfo: {
+    flex: 1,
+  },
+  soldByLabel: {
+    fontSize: 12,
+    color: '#999',
+    fontFamily: typography.fontFamily.default,
+  },
+  soldByName: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#333',
+    fontFamily: typography.fontFamily.default,
+    marginTop: 2,
+  },
+  viewShopBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#442061',
+  },
+  viewShopText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#442061',
+    fontFamily: typography.fontFamily.default,
+  },
+  ratingBarsContainer: {
+    marginTop: 16,
+    gap: 6,
+  },
+  ratingBarRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  ratingBarLabel: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#666',
+    width: 12,
+    textAlign: 'right',
+    fontFamily: typography.fontFamily.default,
+  },
+  ratingBarTrack: {
+    flex: 1,
+    height: 6,
+    backgroundColor: '#F0F0F0',
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  ratingBarFill: {
+    height: '100%',
+    backgroundColor: '#F59E0B',
+    borderRadius: 3,
+  },
+  ratingBarCount: {
+    fontSize: 12,
+    color: '#999',
+    width: 28,
+    textAlign: 'right',
+    fontFamily: typography.fontFamily.default,
   },
 });
 
