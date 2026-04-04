@@ -891,9 +891,8 @@ const styles = StyleSheet.create({
   // The outer <div> in the web portal handles position:fixed + top + zIndex + animation.
   // This View only handles visual styling.
   megaDrop: {
-    // Semi-transparent cream + blur = Apple/Zalando glassmorphism feel
     backgroundColor: Platform.OS === 'web'
-      ? 'rgba(252, 250, 248, 0.96)'
+      ? '#FFFFFF'
       : colors.background,
     borderTopWidth: 1,
     borderTopColor: colors.borderLight,
