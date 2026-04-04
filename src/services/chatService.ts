@@ -16,9 +16,16 @@ import {
   Timestamp,
   Unsubscribe,
 } from 'firebase/firestore';
-import { firebaseDb } from './firebase';
+import { firebaseDb, firebaseReady } from './firebase';
 import { supabase } from '~/utils/supabase';
 import type { UserData } from '~/contexts/UserContext';
+
+function getDb() {
+  if (!firebaseReady || !firebaseDb) {
+    throw new Error('Firebase is not configured — chat features are unavailable.');
+  }
+  return firebaseDb;
+}
 
 
 
@@ -70,7 +77,7 @@ const supabaseProfileToChatProfile = (row: any): ChatUserProfile => ({
 
 export const syncUserProfileToFirebase = async (userData: UserData | null) => {
   if (!userData?.id) return;
-  const userRef = doc(firebaseDb, USERS_COLLECTION, userData.id);
+  const userRef = doc(getDb(), USERS_COLLECTION, userData.id);
   await setDoc(
     userRef,
     {
@@ -184,11 +191,11 @@ export const addFriend = async (currentUserId: string, friendId: string) => {
     throw new Error('User profile not found.');
   }
 
-  const batch = writeBatch(firebaseDb);
+  const batch = writeBatch(getDb());
   const now = serverTimestamp();
 
   const currentFriendRef = doc(
-    firebaseDb,
+    getDb(),
     USERS_COLLECTION,
     currentUserId,
     FRIENDS_SUBCOLLECTION,
@@ -202,7 +209,7 @@ export const addFriend = async (currentUserId: string, friendId: string) => {
   });
 
   const friendFriendRef = doc(
-    firebaseDb,
+    getDb(),
     USERS_COLLECTION,
     friendId,
     FRIENDS_SUBCOLLECTION,
@@ -216,7 +223,7 @@ export const addFriend = async (currentUserId: string, friendId: string) => {
   });
 
   const conversationRef = doc(
-    firebaseDb,
+    getDb(),
     CONVERSATIONS_COLLECTION,
     conversationIdForUsers(currentUserId, friendId)
   );
@@ -244,11 +251,11 @@ export const addFriend = async (currentUserId: string, friendId: string) => {
 
 export const removeFriend = async (currentUserId: string, friendId: string) => {
   if (!currentUserId || !friendId) return;
-  const batch = writeBatch(firebaseDb);
+  const batch = writeBatch(getDb());
   batch.delete(
-    doc(firebaseDb, USERS_COLLECTION, currentUserId, FRIENDS_SUBCOLLECTION, friendId)
+    doc(getDb(), USERS_COLLECTION, currentUserId, FRIENDS_SUBCOLLECTION, friendId)
   );
-  batch.delete(doc(firebaseDb, USERS_COLLECTION, friendId, FRIENDS_SUBCOLLECTION, currentUserId));
+  batch.delete(doc(getDb(), USERS_COLLECTION, friendId, FRIENDS_SUBCOLLECTION, currentUserId));
 
   await batch.commit();
 };
@@ -258,7 +265,7 @@ export const listenToFriends = (
   callback: (friends: FriendRecord[]) => void
 ): Unsubscribe => {
   const friendsRef = collection(
-    firebaseDb,
+    getDb(),
     USERS_COLLECTION,
     currentUserId,
     FRIENDS_SUBCOLLECTION
@@ -286,7 +293,7 @@ export const listenToConversations = (
   currentUserId: string,
   callback: (conversations: ConversationSummary[]) => void
 ): Unsubscribe => {
-  const conversationsRef = collection(firebaseDb, CONVERSATIONS_COLLECTION);
+  const conversationsRef = collection(getDb(), CONVERSATIONS_COLLECTION);
   const conversationsQuery = query(
     conversationsRef,
     where('participants', 'array-contains', currentUserId),
@@ -331,7 +338,7 @@ export const listenToMessages = (
   limitCount = 50
 ): Unsubscribe => {
   const messagesRef = collection(
-    firebaseDb,
+    getDb(),
     CONVERSATIONS_COLLECTION,
     conversationId,
     MESSAGES_SUBCOLLECTION
@@ -364,7 +371,7 @@ export const sendMessage = async (
 
   const messageText = text.trim();
   const conversationId = conversationIdForUsers(senderId, recipientId);
-  const conversationRef = doc(firebaseDb, CONVERSATIONS_COLLECTION, conversationId);
+  const conversationRef = doc(getDb(), CONVERSATIONS_COLLECTION, conversationId);
   const messagesRef = collection(conversationRef, MESSAGES_SUBCOLLECTION);
 
   const [senderProfile, recipientProfile] = await Promise.all([
@@ -383,7 +390,7 @@ export const sendMessage = async (
     avatar: null,
   };
 
-  await runTransaction(firebaseDb, async (transaction) => {
+  await runTransaction(getDb(), async (transaction) => {
     const conversationSnapshot = await transaction.get(conversationRef);
     const now = serverTimestamp();
 
@@ -442,7 +449,7 @@ export const markConversationAsRead = async (
   userId: string
 ) => {
   if (!conversationId || !userId) return;
-  const conversationRef = doc(firebaseDb, CONVERSATIONS_COLLECTION, conversationId);
+  const conversationRef = doc(getDb(), CONVERSATIONS_COLLECTION, conversationId);
   await updateDoc(conversationRef, {
     [`unreadCounts.${userId}`]: 0,
     [`lastRead.${userId}`]: serverTimestamp(),
@@ -457,7 +464,7 @@ export const ensureConversationExists = async (
   friendId: string
 ): Promise<string> => {
   const conversationId = conversationIdForUsers(currentUserId, friendId);
-  const conversationRef = doc(firebaseDb, CONVERSATIONS_COLLECTION, conversationId);
+  const conversationRef = doc(getDb(), CONVERSATIONS_COLLECTION, conversationId);
   const snap = await getDoc(conversationRef);
   if (!snap.exists()) {
     const [currentProfile, friendProfile] = await Promise.all([

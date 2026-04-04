@@ -58,12 +58,11 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
   document.head.appendChild(style);
 }
 
-// Silence all console output in production builds
+// Silence verbose console output in production builds (keep error for debugging)
 if (!__DEV__) {
   const noop = () => {};
   console.log = noop;
   console.warn = noop;
-  console.error = noop;
   console.info = noop;
   console.debug = noop;
 }

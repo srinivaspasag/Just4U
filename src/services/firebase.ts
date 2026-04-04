@@ -3,6 +3,7 @@ import {
   getApp,
   getApps,
   initializeApp,
+  type FirebaseApp,
 } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import {
@@ -22,39 +23,27 @@ const firebaseConfig: FirebaseOptions = {
   measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID || '',
 };
 
+const isConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
 
+let app: FirebaseApp | null = null;
+let auth: Auth | null = null;
+let firestore: Firestore | null = null;
 
-const ensureConfigValue = (key: keyof FirebaseOptions) => {
-  const value = firebaseConfig[key];
-  if (!value) {
-    console.warn(`[Firebase] Missing configuration for ${key}. Set EXPO_PUBLIC_FIREBASE_* env vars.`);
+if (isConfigured) {
+  try {
+    app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    firestore = initializeFirestore(app, {
+      cache: persistentLocalCache({
+        cacheSizeBytes: CACHE_SIZE_UNLIMITED,
+      }),
+      experimentalForceLongPolling: true,
+    });
+  } catch (e) {
+    console.warn('[Firebase] Initialization failed — chat features disabled.', e);
   }
-  return value;
-};
+} else {
+  console.warn('[Firebase] Missing config keys — chat features disabled. Set EXPO_PUBLIC_FIREBASE_* env vars.');
+}
 
-
-
-// Validate required config values at runtime (non-blocking in dev)
-ensureConfigValue('apiKey');
-ensureConfigValue('projectId');
-ensureConfigValue('appId');
-
-const createFirebaseApp = () => {
-  if (getApps().length > 0) {
-    return getApp();
-  }
-  return initializeApp(firebaseConfig);
-};
-
-const app = createFirebaseApp();
-const auth: Auth = getAuth(app);
-
-const firestore: Firestore = initializeFirestore(app, {
-  cache: persistentLocalCache({
-    cacheSizeBytes: CACHE_SIZE_UNLIMITED,
-  }),
-  experimentalForceLongPolling: true,
-});
-
-export { app as firebaseApp, auth as firebaseAuth, firestore as firebaseDb };
-
+export { app as firebaseApp, auth as firebaseAuth, firestore as firebaseDb, isConfigured as firebaseReady };

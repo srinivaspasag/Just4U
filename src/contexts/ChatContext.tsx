@@ -26,6 +26,7 @@ import {
   type Message,
   type ChatUserProfile,
 } from '~/services/chatService';
+import { firebaseReady } from '~/services/firebase';
 
 interface ChatContextValue {
   friends: FriendRecord[];
@@ -60,7 +61,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const currentUserId = userData?.id || null;
 
   useEffect(() => {
-    if (!userData) {
+    if (!firebaseReady || !userData) {
       setFriends([]);
       setConversations([]);
       setIsLoading(false);
@@ -70,7 +71,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [userData]);
 
   useEffect(() => {
-    if (!currentUserId) {
+    if (!firebaseReady || !currentUserId) {
+      setIsLoading(false);
       return;
     }
 
