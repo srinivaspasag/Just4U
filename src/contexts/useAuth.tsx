@@ -27,33 +27,43 @@ export function Provider(props: { children: React.ReactNode }) {
   useEffect(() => {
     // Get initial session
     const getInitialSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) {
-        // Fetch user profile data
+      try {
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+
+        if (sessionError || !session?.user) {
+          if (sessionError) {
+            console.error('Stale/invalid session detected — signing out:', sessionError.message);
+            await supabase.auth.signOut().catch(() => {});
+          }
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+
         const { data: userData, error } = await supabase
           .from('users')
           .select('*')
           .eq('id', session.user.id)
           .single();
-        
+
         if (userData) {
           setUser(userData);
           setNeedsOnboarding(false);
         } else if (error && error.code === 'PGRST116') {
-          // User profile doesn't exist, needs onboarding
           setNeedsOnboarding(true);
           setUser(null);
         } else if (error && error.code === '42P17') {
-          // RLS infinite recursion error - treat as new user needing onboarding
-          console.log('RLS recursion error on initial session - treating as new user');
           setNeedsOnboarding(true);
           setUser(null);
         } else if (error) {
           console.error('Unexpected error on initial session:', error);
-          // For other errors, also treat as needing onboarding to avoid blocking the user
           setNeedsOnboarding(true);
           setUser(null);
         }
+      } catch (e) {
+        console.error('Session init failed — clearing auth state:', e);
+        await supabase.auth.signOut().catch(() => {});
+        setUser(null);
       }
       setLoading(false);
     };
