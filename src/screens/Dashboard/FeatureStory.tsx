@@ -129,7 +129,7 @@ export default function FeatureStory({ onExplorePress }: Props) {
   const { width: screenWidth } = useWindowDimensions();
   const isDesktop = screenWidth >= 900;
 
-  const heroHeight = isDesktop ? 550 : 350;
+  const heroHeight = isDesktop ? 550 : 420;
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [nextIndex,   setNextIndex]   = useState(1);
@@ -190,7 +190,7 @@ export default function FeatureStory({ onExplorePress }: Props) {
         source={active.imageSource}
         style={StyleSheet.absoluteFill}
         contentFit="cover"
-        contentPosition="top"
+        contentPosition="center"
         transition={0}
         cachePolicy="memory"
         priority={activeIndex < 2 ? 'high' : 'normal'}
@@ -202,7 +202,7 @@ export default function FeatureStory({ onExplorePress }: Props) {
           source={next.imageSource}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
-          contentPosition="top"
+          contentPosition="center"
           cachePolicy="memory"
           priority={nextIndex < 2 ? 'high' : 'normal'}
         />
@@ -324,9 +324,9 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.xxxl + spacing.md,
-    paddingTop: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xxl,
+    paddingTop: spacing.md,
   },
   copyDesktop: {
     maxWidth: 560,
