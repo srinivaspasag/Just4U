@@ -45,6 +45,16 @@ const EDITORIALS: Editorial[] = [
     scrimOpacity: 0.18,
   },
   {
+    id: 'heritage-saree',
+    imageSource: require('~/assets/hero_heritage_saree.png'),
+    eyebrow: 'Heritage Collection · Handcrafted',
+    headline: 'Heritage Weaves',
+    tagline: 'Grey Banarasi Silk · Red Zari Border · Palace Elegance',
+    cta: 'Shop Sarees',
+    accent: '#D4AF37',
+    scrimOpacity: 0.15,
+  },
+  {
     id: 'little-divas',
     imageSource: require('~/assets/hero_little_divas.png'),
     eyebrow: 'Girls Festive · Ages 4–12',
