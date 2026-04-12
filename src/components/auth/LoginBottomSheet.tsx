@@ -768,12 +768,12 @@ const st = StyleSheet.create({
 
   otpBoxRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 8,
+    justifyContent: 'center',
+    gap: 10,
   },
   otpBox: {
-    flex: 1,
-    height: 52,
+    width: 46,
+    height: 50,
     borderRadius: 10,
     borderWidth: 1.5,
     borderColor: BORDER,
